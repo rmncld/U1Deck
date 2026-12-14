@@ -1,111 +1,69 @@
+<p align="center"><img src="./assets/thumbnail.png" alt="U1Deck — four Snapmaker U1 toolheads and filament spools on Stream Deck" width="960"></p>
+
 # U1Deck
 
-## A dedicated Stream Deck interface for Snapmaker U1
+**Your Snapmaker U1, at a glance on Stream Deck.**
 
-U1Deck is a proposed Stream Deck integration designed specifically for the Snapmaker U1: a glanceable, local-first interface for monitoring its four independent toolheads and the complete print workflow.
+Version **1.0.0** is prepared for owner checks and Elgato Marketplace review. It has not yet been submitted or approved. This repository is the public showcase and documentation; the proprietary plugin source is not published here.
 
-U1Deck is not presented as a completed U1 product today. It is the next development project built on the working BambuDeck prototype, already demonstrated on real hardware with a Bambu Lab P1S + AMS.
+U1Deck adapts the BambuDeck visual language to the U1's four toolheads, with an orange and white identity, matching filament spools and freely arranged actions. Communication uses the printer's local Moonraker interface.
 
-> **The request:** access to a Snapmaker U1 so the integration can be developed, debugged and validated against the real machine rather than assumptions.
+## Four heads, four filaments
 
-<p align="center">
-  <img src="./assets/u1deck-cover.svg" alt="U1Deck — Snapmaker U1 monitoring on Elgato Stream Deck" width="720">
-</p>
+<img src="./assets/gallery-01-four-toolheads.png" alt="Four toolhead views with matching filament spools beneath them" width="960">
 
-## Why this project is different
+- Watch each head's temperature, mounted or parked state and reported filament colour.
+- Open a head's details with a key press, then return to your personal layout.
+- See RFID properties and maintenance counters when the U1 reports them. Nominal RFID weight is not remaining filament.
 
-Most U1 projects focus on slicing, conversion, firmware, CAD or hardware modifications. U1Deck focuses on the operator experience: making the U1's live state visible and understandable on a physical control surface beside the printer.
+## Filament controls on the keys
 
-The project would provide a dedicated interface for:
+<img src="./assets/gallery-02-filament-controls.png" alt="On-key head selection and separate load and unload controls" width="960">
 
-- four independent toolheads and their active state;
-- print progress, estimated time and current job information;
-- nozzle, bed, chamber and environmental values;
-- fan and speed information;
-- filament and toolhead selection;
-- warnings, unavailable states and safe recovery guidance;
-- navigation between overview, toolhead and job-detail pages.
+Select one or several heads directly on Stream Deck. Confirm a load or unload operation; selected heads run sequentially. The busy indicator follows the active head. Stop Next cancels the remaining sequence after the active head finishes. Filament procedures require an idle printer and are blocked in printing, paused or unknown states. The chamber light toggles with one press.
 
-## Existing technical foundation: BambuDeck
+## Live Build and camera
 
-BambuDeck proves the core interaction model on real hardware:
+<img src="./assets/gallery-03-live-build.png" alt="Actual Live Build renderer showing illustrative G-code across four keys" width="960">
 
-- local printer telemetry;
-- state-driven Stream Deck keys;
-- dynamic SVG interfaces;
-- live progress and temperature visualisation;
-- AMS colour display and active-slot highlighting;
-- TypeScript and Elgato Stream Deck SDK v2;
-- an intentionally monitoring-focused safety model.
+Live Build reads supported G-code and reconstructs the geometry as completed layers accumulate. The expanded view spans four keys and supports saved quarter-turn rotation. Unsupported geometry reports an error instead of inventing a model.
 
-### Working proof
+Camera keeps a live thumbnail on its key and can expand to **4, 9, 12 or 15 keys**, reduced when the LCD layout is smaller. One local image source is shared by the visible camera keys for each printer. The current target is up to five acquisitions per second; the printer's image production and network determine the actual rate. There is no guaranteed frame rate and no 10/15-fps claim.
 
-[View the BambuDeck prototype and animated real-hardware demonstration](https://github.com/rmncld/BambuDeck)
+## Your layout, your printers
 
-BambuDeck currently reads printer data. The chamber light is the only direct command implemented in the demonstrated prototype.
+<img src="./assets/gallery-04-your-layout.png" alt="Illustrative layouts assigned to two independently registered U1 printers" width="960">
 
-## Proposed U1 architecture
+Register multiple U1 printers and choose the printer assigned to each key. With several printers registered, press a Printer Status key to start assigning newly added keys to that U1; Save or a second press ends assignment. Existing key assignments are preserved.
 
-<p align="center">
-  <img src="./assets/u1deck-architecture.svg" alt="Proposed U1Deck architecture using Stream Deck, TypeScript and Moonraker" width="720">
-</p>
+Detail layouts are bundled with the plugin and selected automatically for the available LCD grid. No manual profile import or imposed home arrangement is needed. Back restores the previous layout. Pagination appears only when the page needs it.
 
-The proposed integration would use the U1's supported software stack and local interfaces:
+## Requirements and setup
 
-1. Stream Deck presents the selected U1 view.
-2. A TypeScript plugin maintains the local connection and normalizes printer state.
-3. Moonraker provides the printer API and live status path.
-4. U1-specific adapters expose the four-toolhead workflow in a consistent model.
+- Windows, Stream Deck **7.1 or later**, and supported LCD keys.
+- A Snapmaker U1 reachable from the PC through its local Moonraker interface, normally port 7125.
+- Remote cloud-only access is not implemented. A printer linked to Snapmaker Cloud still needs local API reachability for U1Deck.
+- Detail profiles target supported LCD grids. Pedals, dials and controllers without LCD keys are outside their scope. Physical validation of every model is not claimed.
 
-The exact endpoints, permissions and command scope would be validated on the supplied U1 before implementation claims are made.
+Start with **Printer Status**, enter the local printer address and a custom name, and wait for READY. Add any actions where you want them. See the [setup guide](./docs/SETUP.md) and [action catalogue](./docs/FEATURES.md).
 
-## Planned interface
+## Validation and release status
 
-### Overview page
+The software checks cover **107 tests**, **252 SVG/PNG render variants** and **591 LCD profile formats**. SDK/Edge integration uses a real U1 for telemetry and camera and a simulated profile host. A second unreachable address checks multi-printer isolation; two physical U1 printers have not been tested together.
 
-One glance should answer: Is the U1 connected? Is it printing? Which toolhead is active? How far has the job progressed? Is attention required?
+The owner has confirmed connection and Live Build on a physical Stream Deck. This candidate still needs the owner's final physical checks. Recent physical validation of every head/combination for sequential load/unload is not claimed. Neither scene-to-screen latency nor physical Stream Deck responsiveness at true 10/15 fps has been measured.
 
-### Toolhead detail
+The gallery uses actual plugin renderers with clearly labelled illustrative values and original illustrative G-code. It is not a photograph of a complete physical Stream Deck layout. See [visual provenance and AI assistance](./docs/VISUAL-ASSETS.md).
 
-Each of the four toolheads would have an identifiable state, temperature information, material context and active/inactive indication, with clear handling for unavailable or unloaded tools.
+## Documentation and support
 
-### Print and job detail
-
-The project would explore file name, progress, layer information, estimated remaining time, current phase and relevant warnings where the U1 API makes those values available.
-
-### Safe controls
-
-Monitoring comes first. Any future control would require explicit validation of the U1 API, failure states and confirmation behaviour. No control is claimed until it has been tested safely on the actual machine.
-
-## Development plan
-
-| Phase | Goal | Evidence |
-| --- | --- | --- |
-| 1 · Discovery | Map U1 telemetry, Moonraker endpoints and four-toolhead states | API notes and state model |
-| 2 · Foundation | Establish local connection and connection-status view | Working U1 connection |
-| 3 · Monitoring | Build overview, progress, temperatures and toolhead pages | Recorded real-U1 demonstration |
-| 4 · Refinement | Add warnings, navigation, layouts and documentation | Reproducible public showcase |
-| 5 · Validation | Test long prints, tool changes and failure/recovery states | Test report and release scope |
-
-## Openness and contribution
-
-The public project will document the architecture, supported behaviour, setup requirements and test results. The proprietary BambuDeck implementation is used as the technical foundation, while U1-specific behaviour will be documented transparently as it is validated.
-
-Feedback from U1 users will directly inform which views are most useful in daily operation.
-
-## Project status
-
-| Confirmed | Proposed | Requires U1 validation |
-| --- | --- | --- |
-| BambuDeck working prototype | U1 overview page | Exact Moonraker data paths |
-| Stream Deck integration model | Four-toolhead detail views | Tool-change state handling |
-| Local-first monitoring approach | U1 job and warning pages | Safe command boundaries |
-| Real-hardware demonstration method | Configurable layouts | Long-print reliability |
-
-## Support requested
-
-The project requires access to a Snapmaker U1 for meaningful development. A real machine would allow the integration to be built around observed telemetry, tool changes and recovery states, with results documented for the U1 community.
+- [Setup](./docs/SETUP.md)
+- [Available actions](./docs/FEATURES.md)
+- [Release notes](./docs/RELEASE-NOTES.md)
+- [Privacy and local data](./docs/PRIVACY.md)
+- [Visual provenance](./docs/VISUAL-ASSETS.md)
+- [Report an issue](https://github.com/rmncld/U1Deck/issues)
 
 ## Independence
 
-U1Deck is an independent project proposal. It is not affiliated with, endorsed by or sponsored by Snapmaker. Snapmaker and U1 are trademarks of their respective owners.
+U1Deck is an independent integration by LEMYO. It is not affiliated with or endorsed by Snapmaker or Elgato. Product names and trademarks belong to their respective owners.
